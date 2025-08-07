@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasta Girişi - Hastane Yönetim Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+        }
+        .main-container {
+            padding: 2rem 0;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: none;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #37d96b 0%, #2ee9c7 100%);
+        }
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+        }
+        .doctor-card {
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        .doctor-card:hover {
+            transform: translateY(-5px);
+        }
+        .doctor-card.selected {
+            border: 3px solid #43e97b;
+            background: rgba(67, 233, 123, 0.1);
+        }
+        .availability-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 5px 0;
+            text-align: center;
+        }
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+        }
+        .search-box {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-hospital text-primary me-2"></i>
+                Hastane Yönetim Sistemi
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Ana Sayfa</a>
+                <a class="nav-link" href="/doktor-giris">Doktor Girişi</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-container">
+        <!-- Başlık -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="text-white text-center mb-0">
+                    <i class="fas fa-user me-2"></i>
+                    Hasta Girişi - Doktor Seçimi
+                </h1>
+                <p class="text-center text-light mt-2">Lütfen randevu almak istediğiniz doktoru seçiniz</p>
+            </div>
+        </div>
+
+        <!-- Arama Kutusu -->
+        <div class="search-box">
+            <div class="row">
+                <div class="col-md-8">
+                    <input type="text" class="form-control" id="searchInput" placeholder="Doktor adı, soyadı veya branşa göre arama yapın...">
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary w-100" onclick="searchDoctors()">
+                        <i class="fas fa-search me-2"></i>
+                        Ara
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Sol Panel - Doktor Listesi -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i class="fas fa-user-md me-2"></i>
+                            Doktor Listesi
+                        </h4>
+                    </div>
+                    <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                        <div id="doctorsList">
+                            <!-- Doktor kartları burada yüklenecek -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Panel - Seçilen Doktorun Müsaitlik Takvimi -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i class="fas fa-calendar me-2"></i>
+                            Müsaitlik Takvimi
+                        </h4>
+                    </div>
+                    <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                        <div id="calendarContent">
+                            <div class="text-center text-muted py-5">
+                                <i class="fas fa-hand-pointer fa-3x mb-3"></i>
+                                <p>Müsaitlik tarihlerini görmek için lütfen bir doktor seçin</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedDoctorId = null;
+        let allDoctors = [];
+
+        // Sayfa yüklendiğinde doktor listesini getir
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDoctors();
+            
+            // Enter tuşu ile arama
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchDoctors();
+                }
+            });
+        });
+
+        // Doktor listesini yükle
+        function loadDoctors() {
+            fetch('/doktor/api/all')
+                .then(response => response.json())
+                .then(doctors => {
+                    allDoctors = doctors;
+                    displayDoctors(doctors);
+                })
+                .catch(error => {
+                    console.error('Doktor listesi yüklenirken hata:', error);
+                    document.getElementById('doctorsList').innerHTML = 
+                        '<div class="alert alert-danger">Doktor listesi yüklenirken bir hata oluştu.</div>';
+                });
+        }
+
+        // Doktorları ekranda göster
+        function displayDoctors(doctors) {
+            const doctorsList = document.getElementById('doctorsList');
+            
+            if (doctors.length === 0) {
+                doctorsList.innerHTML = '<div class="alert alert-warning">Hiç doktor bulunamadı.</div>';
+                return;
+            }
+
+            let html = '';
+            doctors.forEach(doctor => {
+                html += `
+                    <div class="card doctor-card mb-3" onclick="selectDoctor(${doctor.id})" id="doctor-${doctor.id}">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    <i class="fas fa-user-md fa-2x text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">${doctor.isim} ${doctor.soyisim}</h5>
+                                    <p class="card-text text-muted mb-0">
+                                        <i class="fas fa-stethoscope me-1"></i>
+                                        ${doctor.brans || 'Genel Pratisyen'}
+                                    </p>
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); selectDoctor(${doctor.id})">
+                                        Seç
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            doctorsList.innerHTML = html;
+        }
+
+        // Doktor arama
+        function searchDoctors() {
+            const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+            
+            if (searchTerm === '') {
+                displayDoctors(allDoctors);
+                return;
+            }
+
+            const filteredDoctors = allDoctors.filter(doctor => 
+                doctor.isim.toLowerCase().includes(searchTerm) ||
+                doctor.soyisim.toLowerCase().includes(searchTerm) ||
+                (doctor.brans && doctor.brans.toLowerCase().includes(searchTerm))
+            );
+
+            displayDoctors(filteredDoctors);
+        }
+
+        // Doktor seç
+        function selectDoctor(doctorId) {
+            // Önceki seçimi temizle
+            if (selectedDoctorId) {
+                const prevCard = document.getElementById(`doctor-${selectedDoctorId}`);
+                if (prevCard) {
+                    prevCard.classList.remove('selected');
+                }
+            }
+
+            // Yeni seçimi işaretle
+            selectedDoctorId = doctorId;
+            const currentCard = document.getElementById(`doctor-${doctorId}`);
+            if (currentCard) {
+                currentCard.classList.add('selected');
+            }
+
+            // Müsaitlik takvimini yükle
+            loadDoctorAvailability(doctorId);
+        }
+
+        // Doktorun müsaitlik takvimini yükle
+        function loadDoctorAvailability(doctorId) {
+            const calendarContent = document.getElementById('calendarContent');
+            calendarContent.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2">Yükleniyor...</p></div>';
+
+            fetch(`/doktor/api/${doctorId}/musaitlik`)
+                .then(response => response.json())
+                .then(availability => {
+                    displayAvailability(availability, doctorId);
+                })
+                .catch(error => {
+                    console.error('Müsaitlik tarihleri yüklenirken hata:', error);
+                    calendarContent.innerHTML = 
+                        '<div class="alert alert-danger">Müsaitlik tarihleri yüklenirken bir hata oluştu.</div>';
+                });
+        }
+
+        // Müsaitlik takvimini görüntüle
+        function displayAvailability(availability, doctorId) {
+            const calendarContent = document.getElementById('calendarContent');
+            const doctor = allDoctors.find(d => d.id === doctorId);
+            
+            let html = `
+                <div class="text-center mb-4">
+                    <h5 class="text-primary">
+                        <i class="fas fa-user-md me-2"></i>
+                        ${doctor.isim} ${doctor.soyisim}
+                    </h5>
+                    <p class="text-muted">${doctor.brans || 'Genel Pratisyen'}</p>
+                </div>
+            `;
+
+            if (availability.length === 0) {
+                html += `
+                    <div class="alert alert-warning text-center">
+                        <i class="fas fa-calendar-times fa-2x mb-2"></i>
+                        <p class="mb-0">Bu doktor için henüz müsaitlik tarihi bulunmamaktadır.</p>
+                    </div>
+                `;
+            } else {
+                html += '<h6 class="mb-3"><i class="fas fa-calendar-check me-2"></i>Müsait Tarihler:</h6>';
+                
+                // Tarihleri gruplara ayır
+                const groupedAvailability = {};
+                availability.forEach(item => {
+                    const date = item.tarih;
+                    if (!groupedAvailability[date]) {
+                        groupedAvailability[date] = [];
+                    }
+                    groupedAvailability[date].push(item);
+                });
+
+                // Tarihleri görüntüle
+                Object.keys(groupedAvailability).sort().forEach(date => {
+                    const formattedDate = new Date(date).toLocaleDateString('tr-TR', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    
+                    html += `
+                        <div class="mb-3">
+                            <h6 class="text-primary">${formattedDate}</h6>
+                            <div class="row">
+                    `;
+                    
+                    groupedAvailability[date].forEach(item => {
+                        html += `
+                            <div class="col-md-6 mb-2">
+                                <div class="availability-item">
+                                    <i class="fas fa-clock me-2"></i>
+                                    ${item.baslangicSaati} - ${item.bitisSaati}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div></div>';
+                });
+            }
+
+            calendarContent.innerHTML = html;
+        }
+
+        // Gerçek zamanlı arama
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchTerm = this.value.trim();
+            if (searchTerm.length >= 2 || searchTerm.length === 0) {
+                searchDoctors();
+            }
+        });
+    </script>
+</body>
+</html>

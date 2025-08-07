@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doktor Girişi - Hastane Yönetim Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+        }
+        .main-container {
+            padding: 2rem 0;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: none;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #3d8bfe 0%, #00d4fe 100%);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            border: none;
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            border: none;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border: none;
+        }
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-hospital text-primary me-2"></i>
+                Hastane Yönetim Sistemi
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Ana Sayfa</a>
+                <a class="nav-link" href="/hasta-giris">Hasta Girişi</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-container">
+        <!-- Başlık ve Yeni Doktor Butonu -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1 class="text-white mb-0">
+                    <i class="fas fa-user-md me-2"></i>
+                    Doktor Yönetimi
+                </h1>
+            </div>
+            <div class="col-md-4 text-end">
+                <button class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+                    <i class="fas fa-plus me-2"></i>
+                    Yeni Doktor Ekle
+                </button>
+            </div>
+        </div>
+
+        <!-- Doktor Listesi -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    Doktor Listesi
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="doctorsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>İsim</th>
+                                <th>Soyisim</th>
+                                <th>Branş</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Doktor listesi burada dinamik olarak yüklenecek -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yeni Doktor Ekleme Modal -->
+    <div class="modal fade" id="addDoctorModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Yeni Doktor Ekle
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addDoctorForm">
+                        <div class="mb-3">
+                            <label for="doctorName" class="form-label">İsim *</label>
+                            <input type="text" class="form-control" id="doctorName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="doctorSurname" class="form-label">Soyisim *</label>
+                            <input type="text" class="form-control" id="doctorSurname" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="doctorBranch" class="form-label">Branş</label>
+                            <input type="text" class="form-control" id="doctorBranch" placeholder="Örn: Kardiyoloji">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" onclick="addDoctor()">
+                        <i class="fas fa-save me-2"></i>
+                        Kaydet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doktor Düzenleme Modal -->
+    <div class="modal fade" id="editDoctorModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit me-2"></i>
+                        Doktor Düzenle
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editDoctorForm">
+                        <input type="hidden" id="editDoctorId">
+                        <div class="mb-3">
+                            <label for="editDoctorName" class="form-label">İsim *</label>
+                            <input type="text" class="form-control" id="editDoctorName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editDoctorSurname" class="form-label">Soyisim *</label>
+                            <input type="text" class="form-control" id="editDoctorSurname" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editDoctorBranch" class="form-label">Branş</label>
+                            <input type="text" class="form-control" id="editDoctorBranch">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-warning" onclick="updateDoctor()">
+                        <i class="fas fa-save me-2"></i>
+                        Güncelle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Müsaitlik Takvimi Modal -->
+    <div class="modal fade" id="calendarModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-calendar me-2"></i>
+                        Müsaitlik Takvimi
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="calendarContent">
+                        <!-- Takvim içeriği burada yüklenecek -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sayfa yüklendiğinde doktor listesini getir
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDoctors();
+        });
+
+        // Doktor listesini yükle
+        function loadDoctors() {
+            fetch('/doktor/api/all')
+                .then(response => response.json())
+                .then(doctors => {
+                    const tbody = document.querySelector('#doctorsTable tbody');
+                    tbody.innerHTML = '';
+                    
+                    doctors.forEach(doctor => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${doctor.id}</td>
+                            <td>${doctor.isim}</td>
+                            <td>${doctor.soyisim}</td>
+                            <td>${doctor.brans || '-'}</td>
+                            <td>
+                                <button class="btn btn-sm btn-warning me-1" onclick="editDoctor(${doctor.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-info me-1" onclick="showCalendar(${doctor.id})">
+                                    <i class="fas fa-calendar"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteDoctor(${doctor.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Doktor listesi yüklenirken hata:', error);
+                    alert('Doktor listesi yüklenirken bir hata oluştu.');
+                });
+        }
+
+        // Yeni doktor ekle
+        function addDoctor() {
+            const name = document.getElementById('doctorName').value.trim();
+            const surname = document.getElementById('doctorSurname').value.trim();
+            const branch = document.getElementById('doctorBranch').value.trim();
+
+            if (!name || !surname) {
+                alert('İsim ve soyisim alanları zorunludur!');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('isim', name);
+            formData.append('soyisim', surname);
+            formData.append('brans', branch);
+
+            fetch('/doktor/ekle', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('addDoctorModal')).hide();
+                    loadDoctors();
+                    document.getElementById('addDoctorForm').reset();
+                    alert('Doktor başarıyla eklendi!');
+                } else {
+                    alert('Doktor eklenirken bir hata oluştu!');
+                }
+            })
+            .catch(error => {
+                console.error('Doktor ekleme hatası:', error);
+                alert('Doktor eklenirken bir hata oluştu!');
+            });
+        }
+
+        // Doktor düzenle
+        function editDoctor(id) {
+            fetch(`/doktor/api/${id}`)
+                .then(response => response.json())
+                .then(doctor => {
+                    document.getElementById('editDoctorId').value = doctor.id;
+                    document.getElementById('editDoctorName').value = doctor.isim;
+                    document.getElementById('editDoctorSurname').value = doctor.soyisim;
+                    document.getElementById('editDoctorBranch').value = doctor.brans || '';
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('editDoctorModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    console.error('Doktor bilgileri yüklenirken hata:', error);
+                    alert('Doktor bilgileri yüklenirken bir hata oluştu.');
+                });
+        }
+
+        // Doktor güncelle
+        function updateDoctor() {
+            const id = document.getElementById('editDoctorId').value;
+            const name = document.getElementById('editDoctorName').value.trim();
+            const surname = document.getElementById('editDoctorSurname').value.trim();
+            const branch = document.getElementById('editDoctorBranch').value.trim();
+
+            if (!name || !surname) {
+                alert('İsim ve soyisim alanları zorunludur!');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('isim', name);
+            formData.append('soyisim', surname);
+            formData.append('brans', branch);
+
+            fetch(`/doktor/duzenle/${id}`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('editDoctorModal')).hide();
+                    loadDoctors();
+                    alert('Doktor başarıyla güncellendi!');
+                } else {
+                    alert('Doktor güncellenirken bir hata oluştu!');
+                }
+            })
+            .catch(error => {
+                console.error('Doktor güncelleme hatası:', error);
+                alert('Doktor güncellenirken bir hata oluştu!');
+            });
+        }
+
+        // Doktor sil
+        function deleteDoctor(id) {
+            if (!confirm('Bu doktoru silmek istediğinizden emin misiniz?')) {
+                return;
+            }
+
+            fetch(`/doktor/sil/${id}`, {
+                method: 'POST'
+            })
+            .then(response => {
+                if (response.ok) {
+                    loadDoctors();
+                    alert('Doktor başarıyla silindi!');
+                } else {
+                    alert('Doktor silinirken bir hata oluştu!');
+                }
+            })
+            .catch(error => {
+                console.error('Doktor silme hatası:', error);
+                alert('Doktor silinirken bir hata oluştu!');
+            });
+        }
+
+        // Müsaitlik takvimini göster
+        function showCalendar(doctorId) {
+            fetch(`/doktor/api/${doctorId}/musaitlik`)
+                .then(response => response.json())
+                .then(availability => {
+                    let calendarHTML = '<div class="alert alert-info">Müsaitlik Tarihleri:</div>';
+                    
+                    if (availability.length === 0) {
+                        calendarHTML += '<p class="text-muted">Henüz müsaitlik tarihi eklenmemiş.</p>';
+                    } else {
+                        calendarHTML += '<div class="row">';
+                        availability.forEach(item => {
+                            const date = new Date(item.tarih).toLocaleDateString('tr-TR');
+                            calendarHTML += `
+                                <div class="col-md-6 mb-2">
+                                    <div class="card">
+                                        <div class="card-body p-2">
+                                            <strong>${date}</strong><br>
+                                            <small class="text-muted">${item.baslangicSaati} - ${item.bitisSaati}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        calendarHTML += '</div>';
+                    }
+                    
+                    // Yeni müsaitlik ekleme formu
+                    calendarHTML += `
+                        <hr>
+                        <h6>Yeni Müsaitlik Ekle:</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="date" class="form-control" id="newAvailabilityDate">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="time" class="form-control" id="newAvailabilityStart" value="09:00">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="time" class="form-control" id="newAvailabilityEnd" value="17:00">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-success btn-sm" onclick="addAvailability(${doctorId})">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.getElementById('calendarContent').innerHTML = calendarHTML;
+                    const modal = new bootstrap.Modal(document.getElementById('calendarModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    console.error('Müsaitlik tarihleri yüklenirken hata:', error);
+                    alert('Müsaitlik tarihleri yüklenirken bir hata oluştu.');
+                });
+        }
+
+        // Yeni müsaitlik ekle
+        function addAvailability(doctorId) {
+            const date = document.getElementById('newAvailabilityDate').value;
+            const startTime = document.getElementById('newAvailabilityStart').value;
+            const endTime = document.getElementById('newAvailabilityEnd').value;
+
+            if (!date || !startTime || !endTime) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('tarih', date);
+            formData.append('baslangicSaati', startTime);
+            formData.append('bitisSaati', endTime);
+
+            fetch(`/doktor/api/${doctorId}/musaitlik`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    showCalendar(doctorId); // Takvimi yenile
+                    alert('Müsaitlik tarihi başarıyla eklendi!');
+                } else {
+                    alert('Müsaitlik tarihi eklenirken bir hata oluştu!');
+                }
+            })
+            .catch(error => {
+                console.error('Müsaitlik ekleme hatası:', error);
+                alert('Müsaitlik tarihi eklenirken bir hata oluştu!');
+            });
+        }
+    </script>
+</body>
+</html>
