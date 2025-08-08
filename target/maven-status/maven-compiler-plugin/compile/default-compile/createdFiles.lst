@@ -1,8 +1,8 @@
 com\hastane\HastaneYonetimSistemiApplication.class
+com\hastane\controller\HomeController.class
 com\hastane\repository\MusaitlikTarihiRepository.class
 com\hastane\service\DoktorService.class
 com\hastane\entity\MusaitlikTarihi.class
-com\hastane\controller\HomeController.class
 com\hastane\entity\Doktor.class
 com\hastane\controller\DoktorController.class
 com\hastane\repository\DoktorRepository.class

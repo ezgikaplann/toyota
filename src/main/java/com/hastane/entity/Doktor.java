@@ -2,6 +2,7 @@ package com.hastane.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.List;
 
 @Entity
@@ -20,10 +21,11 @@ public class Doktor {
     @Column(name = "soyisim", nullable = false)
     private String soyisim;
 
-    @Column(name = "branş")
+    @Column(name = "brans")
     private String brans;
 
     @OneToMany(mappedBy = "doktor", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<MusaitlikTarihi> musaitlikTarihleri;
 
     // Constructors

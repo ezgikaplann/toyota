@@ -95,19 +95,6 @@ public class DoktorController {
         }
     }
 
-    // Doktor müsaitlik takvimi
-    @GetMapping("/takvim/{id}")
-    public String doktorTakvim(@PathVariable Long id, Model model) {
-        Optional<Doktor> doktor = doktorService.getDoktorById(id);
-        if (doktor.isPresent()) {
-            List<MusaitlikTarihi> musaitlikTarihleri = doktorService.getDoktorMusaitlikTarihleri(id);
-            model.addAttribute("doktor", doktor.get());
-            model.addAttribute("musaitlikTarihleri", musaitlikTarihleri);
-            return "doktor-takvim";
-        }
-        return "redirect:/doktor/liste?error=notfound";
-    }
-
     // REST API Endpoints
 
     // Tüm doktorları getir

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Doktor Ekle - Hastane Yönetim Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
+                <li class="breadcrumb-item"><a href="/doktor-giris.html">Doktor Girişi</a></li>
+                <li class="breadcrumb-item"><a href="/doktor/liste">Doktor Listesi</a></li>
+                <li class="breadcrumb-item active">Yeni Doktor Ekle</li>
+            </ol>
+        </nav>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-user-plus"></i> Yeni Doktor Ekle</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Hata mesajları -->
+                        <div th:if="${error}" class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+                        </div>
+
+                        <form th:action="@{/doktor/ekle}" th:object="${doktor}" method="post">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="isim" class="form-label">
+                                            <i class="fas fa-user"></i> İsim *
+                                        </label>
+                                        <input type="text" 
+                                               th:field="*{isim}" 
+                                               class="form-control"
+                                               th:classappend="${#fields.hasErrors('isim')} ? 'is-invalid' : ''"
+                                               id="isim" 
+                                               placeholder="Doktorun ismini giriniz"
+                                               required>
+                                        <div th:if="${#fields.hasErrors('isim')}" class="invalid-feedback">
+                                            <span th:errors="*{isim}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="soyisim" class="form-label">
+                                            <i class="fas fa-user"></i> Soyisim *
+                                        </label>
+                                        <input type="text" 
+                                               th:field="*{soyisim}" 
+                                               class="form-control"
+                                               th:classappend="${#fields.hasErrors('soyisim')} ? 'is-invalid' : ''"
+                                               id="soyisim" 
+                                               placeholder="Doktorun soyismini giriniz"
+                                               required>
+                                        <div th:if="${#fields.hasErrors('soyisim')}" class="invalid-feedback">
+                                            <span th:errors="*{soyisim}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="brans" class="form-label">
+                                    <i class="fas fa-stethoscope"></i> Branş
+                                </label>
+                                <select th:field="*{brans}" class="form-select" id="brans">
+                                    <option value="">Branş seçiniz (opsiyonel)</option>
+                                    <option value="Dahiliye">Dahiliye</option>
+                                    <option value="Kardiyoloji">Kardiyoloji</option>
+                                    <option value="Nöroloji">Nöroloji</option>
+                                    <option value="Ortopedi">Ortopedi</option>
+                                    <option value="Göz Hastalıkları">Göz Hastalıkları</option>
+                                    <option value="Kulak Burun Boğaz">Kulak Burun Boğaz</option>
+                                    <option value="Üroloji">Üroloji</option>
+                                    <option value="Jinekoloji">Jinekoloji</option>
+                                    <option value="Pediatri">Pediatri</option>
+                                    <option value="Psikiyatri">Psikiyatri</option>
+                                    <option value="Dermatoloji">Dermatoloji</option>
+                                    <option value="Anesteziyoloji">Anesteziyoloji</option>
+                                    <option value="Genel Cerrahi">Genel Cerrahi</option>
+                                    <option value="Plastik Cerrahi">Plastik Cerrahi</option>
+                                    <option value="Beyin Cerrahisi">Beyin Cerrahisi</option>
+                                </select>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Bilgi:</strong> Doktor kaydedildikten sonra müsaitlik tarihlerini ekleyebilirsiniz.
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="/doktor/liste" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> İptal
+                                </a>
+                                <button type="reset" class="btn btn-outline-warning">
+                                    <i class="fas fa-undo"></i> Temizle
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Kaydet
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const isim = document.getElementById('isim').value.trim();
+            const soyisim = document.getElementById('soyisim').value.trim();
+            
+            if (!isim || !soyisim) {
+                e.preventDefault();
+                alert('İsim ve soyisim alanları zorunludur!');
+                return;
+            }
+        });
+    </script>
+</body>
+</html>
