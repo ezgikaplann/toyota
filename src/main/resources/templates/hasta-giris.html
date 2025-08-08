@@ -150,6 +150,49 @@
         </div>
     </div>
 
+    <!-- Randevu Oluşturma Modal -->
+    <div class="modal fade" id="randevuModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-calendar-plus me-2"></i>
+                        Randevu Oluştur
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="randevuModalContent">
+                        <!-- İçerik JavaScript ile doldurulacak -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Başarı Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Randevu Başarıyla Oluşturuldu!
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="successModalContent">
+                        <!-- İçerik JavaScript ile doldurulacak -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" data-bs-dismiss="modal">Tamam</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         let selectedDoctorId = null;
@@ -329,10 +372,16 @@
                     
                     groupedAvailability[date].forEach(item => {
                         html += `
-                            <div class="col-md-6 mb-2">
-                                <div class="availability-item">
-                                    <i class="fas fa-clock me-2"></i>
-                                    ${item.baslangicSaati} - ${item.bitisSaati}
+                            <div class="col-md-12 mb-2">
+                                <div class="availability-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas fa-clock me-2"></i>
+                                        ${item.baslangicSaati} - ${item.bitisSaati}
+                                    </div>
+                                    <button class="btn btn-success btn-sm" onclick="showRandevuModal(${item.id}, '${item.tarih}', '${item.baslangicSaati}', '${item.bitisSaati}')">
+                                        <i class="fas fa-calendar-plus me-1"></i>
+                                        Randevu Oluştur
+                                    </button>
                                 </div>
                             </div>
                         `;
@@ -352,6 +401,157 @@
                 searchDoctors();
             }
         });
+
+        // Randevu modal'ını göster
+        function showRandevuModal(musaitlikTarihiId, tarih, baslangicSaati, bitisSaati) {
+            const doctor = allDoctors.find(d => d.id === selectedDoctorId);
+            const formattedDate = new Date(tarih).toLocaleDateString('tr-TR', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            const modalContent = document.getElementById('randevuModalContent');
+            modalContent.innerHTML = `
+                <div class="text-center mb-4">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-user-md me-2"></i>${doctor.tamIsim}</h6>
+                        <p class="mb-0"><i class="fas fa-calendar me-2"></i>${formattedDate}</p>
+                        <p class="mb-0"><i class="fas fa-clock me-2"></i>${baslangicSaati} - ${bitisSaati}</p>
+                    </div>
+                </div>
+
+                <form id="randevuForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><i class="fas fa-user me-2"></i>İsim *</label>
+                                <input type="text" class="form-control" id="hastaIsim" required placeholder="Hasta ismi">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><i class="fas fa-user me-2"></i>Soyisim *</label>
+                                <input type="text" class="form-control" id="hastaSoyisim" required placeholder="Hasta soyismi">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Önemli:</strong> Randevu oluşturulduktan sonra bu tarih müsaitlik listesinden kaldırılacaktır.
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i>İptal
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-calendar-plus me-2"></i>Randevu Oluştur
+                        </button>
+                    </div>
+                </form>
+            `;
+
+            // Form submit event'ini ekle
+            document.getElementById('randevuForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                createRandevu(musaitlikTarihiId, doctor);
+            });
+
+            // Modal'ı göster
+            const modal = new bootstrap.Modal(document.getElementById('randevuModal'));
+            modal.show();
+        }
+
+        // Randevu oluştur
+        function createRandevu(musaitlikTarihiId, doctor) {
+            const hastaIsim = document.getElementById('hastaIsim').value.trim();
+            const hastaSoyisim = document.getElementById('hastaSoyisim').value.trim();
+
+            if (!hastaIsim || !hastaSoyisim) {
+                alert('Lütfen hasta isim ve soyismini girin!');
+                return;
+            }
+
+            // Butonu deaktive et
+            const submitButton = document.querySelector('#randevuForm button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Oluşturuluyor...';
+
+            // Randevu oluşturma API'sini çağır
+            const formData = new FormData();
+            formData.append('musaitlikTarihiId', musaitlikTarihiId);
+            formData.append('hastaIsim', hastaIsim);
+            formData.append('hastaSoyisim', hastaSoyisim);
+
+            fetch('/randevu/api/olustur', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Başarı modal'ını göster
+                showSuccessModal(data, doctor);
+                
+                // Randevu modal'ını kapat
+                const randevuModal = bootstrap.Modal.getInstance(document.getElementById('randevuModal'));
+                randevuModal.hide();
+                
+                // Müsaitlik takvimini yenile
+                loadDoctorAvailability(selectedDoctorId);
+            })
+            .catch(error => {
+                console.error('Randevu oluşturma hatası:', error);
+                alert('Randevu oluşturulurken bir hata oluştu: ' + error.message);
+            })
+            .finally(() => {
+                // Butonu tekrar aktive et
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalText;
+            });
+        }
+
+        // Başarı modal'ını göster
+        function showSuccessModal(randevuData, doctor) {
+            const formattedDate = new Date(randevuData.randevuTarihi).toLocaleDateString('tr-TR', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            const successContent = document.getElementById('successModalContent');
+            successContent.innerHTML = `
+                <div class="text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-check-circle fa-4x text-success"></i>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-user me-2"></i>Hasta: ${randevuData.hasta.tamIsim}</h6>
+                        <h6><i class="fas fa-user-md me-2"></i>Doktor: ${doctor.tamIsim}</h6>
+                        <h6><i class="fas fa-calendar me-2"></i>Tarih: ${formattedDate}</h6>
+                        <h6><i class="fas fa-clock me-2"></i>Saat: ${randevuData.randevuSaati}</h6>
+                        <h6><i class="fas fa-info-circle me-2"></i>Randevu No: #${randevuData.id}</h6>
+                    </div>
+                    
+                    <p class="text-muted">
+                        Randevunuz başarıyla oluşturulmuştur. 
+                        Lütfen randevu saatinizden 15 dakika önce hastaneye geliniz.
+                    </p>
+                </div>
+            `;
+
+            const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+            successModal.show();
+        }
     </script>
 </body>
 </html>

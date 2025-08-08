@@ -1,8 +1,15 @@
-C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\controller\HomeController.java
 C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\entity\Doktor.java
 C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\entity\MusaitlikTarihi.java
 C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\service\DoktorService.java
-C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\controller\DoktorController.java
+C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\repository\RandevuRepository.java
+C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\service\RandevuService.java
 C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\HastaneYonetimSistemiApplication.java
 C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\repository\DoktorRepository.java
+C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\controller\RandevuController.java
 C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\repository\MusaitlikTarihiRepository.java
+C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\controller\HomeController.java
+C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\service\HastaService.java
+C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\controller\DoktorController.java
+C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\entity\Hasta.java
+C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\repository\HastaRepository.java
+C:\Users\HP\OneDrive\Masaüstü\toyota\src\main\java\com\hastane\entity\Randevu.java

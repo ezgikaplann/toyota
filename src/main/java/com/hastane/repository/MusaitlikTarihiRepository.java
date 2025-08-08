@@ -24,7 +24,7 @@ public interface MusaitlikTarihiRepository extends JpaRepository<MusaitlikTarihi
 
     List<MusaitlikTarihi> findByDoktorOrderByTarihAscBaslangicSaatiAsc(Doktor doktor);
 
-    @Query("SELECT m FROM MusaitlikTarihi m WHERE m.doktor.id = :doktorId AND m.tarih >= :bugün ORDER BY m.tarih, m.baslangicSaati")
+    @Query("SELECT m FROM MusaitlikTarihi m WHERE m.doktor.id = :doktorId AND m.tarih >= :bugün AND m.musait = true ORDER BY m.tarih, m.baslangicSaati")
     List<MusaitlikTarihi> findGelecekMusaitlikler(@Param("doktorId") Long doktorId, @Param("bugün") LocalDate bugün);
 
     boolean existsByDoktorAndTarih(Doktor doktor, LocalDate tarih);
